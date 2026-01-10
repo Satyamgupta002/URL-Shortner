@@ -14,7 +14,8 @@ async function handleGenerateNewShortURL(req,res){
 
         shortId: shortID,
         redirectURL: body.url,
-        visitHistory: []
+        visitHistory: [],
+        createdBy: req.user?._id
 
     })
 

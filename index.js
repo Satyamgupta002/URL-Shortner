@@ -1,10 +1,12 @@
 const express = require('express')
 const urlRouter = require('./routes/url_route')
 const staticRouter = require('./routes/static_router.js')
-
+const userRouter = require('./routes/user_route.js')
 const {connectDB} = require("./db_connection.js")
 const URL = require('./models/url_model.js')
 const path = require('path')
+const cookieParser = require('cookie-parser')
+const {restrictToLoggedinUserOnly,checkAuth} = require('./middlewares/auth.js')
 
 const app = express()
 
@@ -28,6 +30,8 @@ app.set("views",path.resolve("./views")) // it is telling that I have all view f
 app.use(express.json()) // to get body data
 
 app.use(express.urlencoded({extended:false})) // to get form data
+
+app.use(cookieParser()) // to parse cookies
 //routes
 
 // app.get("/test",async(req,res) => {
@@ -37,7 +41,9 @@ app.use(express.urlencoded({extended:false})) // to get form data
 //     })  // to render desired ejs file , we can parse variables also
 // })
 
-app.use("/",staticRouter)
+app.use("/",checkAuth,staticRouter)
 
-app.use("/url",urlRouter)
+app.use("/url",restrictToLoggedinUserOnly,urlRouter)
+
+app.use("/user",userRouter)
 
