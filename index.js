@@ -6,7 +6,7 @@ const {connectDB} = require("./db_connection.js")
 const URL = require('./models/url_model.js')
 const path = require('path')
 const cookieParser = require('cookie-parser')
-const {restrictToLoggedinUserOnly,checkAuth} = require('./middlewares/auth.js')
+const {checkForAuthentication,restrictTo} = require('./middlewares/auth.js')
 
 const app = express()
 
@@ -32,6 +32,8 @@ app.use(express.json()) // to get body data
 app.use(express.urlencoded({extended:false})) // to get form data
 
 app.use(cookieParser()) // to parse cookies
+
+app.use(checkForAuthentication)
 //routes
 
 // app.get("/test",async(req,res) => {
@@ -41,9 +43,9 @@ app.use(cookieParser()) // to parse cookies
 //     })  // to render desired ejs file , we can parse variables also
 // })
 
-app.use("/",checkAuth,staticRouter)
+app.use("/",staticRouter)
 
-app.use("/url",restrictToLoggedinUserOnly,urlRouter)
+app.use("/url",restrictTo(["NORMAL"]),urlRouter)
 
 app.use("/user",userRouter)
 
